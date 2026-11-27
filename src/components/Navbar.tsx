@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import AuthModal from "@/components/auth/AuthModal";
 import { useRouter } from "next/navigation";
 
@@ -14,16 +15,21 @@ const navLinks = [
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
-   const [authOpen, setAuthOpen] = useState(false);
-   const [authMode, setAuthMode] = useState("register");
-   const router = useRouter();
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"register" | "login">("register");
+  const router = useRouter();
 
-const openAuth = (mode) => {
+  const openAuth = (mode: "register" | "login") => {
     setAuthMode(mode);
     setAuthOpen(true);
   };
 
-   const handleAuthSubmit = async (data) => {
+  const handleAuthSubmit = async (data: {
+    name?: string;
+    email: string;
+    password?: string;
+    mode?: string;
+  }) => {
   try {
     // Temporary frontend testing
     const user = {
@@ -54,7 +60,7 @@ const openAuth = (mode) => {
       <div className="mx-auto flex h-[64px] max-w-[1440px] items-center justify-between px-[5.2%]">
 
         {/* Logo */}
-        <a href="/" className="flex shrink-0 items-center gap-2.5 text-white">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 text-white">
           <svg
             viewBox="0 0 40 40"
             className="h-[39px] w-[39px] text-accent"
@@ -76,7 +82,7 @@ const openAuth = (mode) => {
           <span className="font-heading text-[25px] text-white font-semibold tracking-[-1px]">
             Scholar AI
           </span>
-        </a>
+        </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden items-center gap-[31px] md:flex">

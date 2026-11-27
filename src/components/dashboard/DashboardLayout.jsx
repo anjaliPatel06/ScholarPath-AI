@@ -129,11 +129,19 @@ function SignOutDialog({ isOpen, role, userEmail, onClose, onConfirm }) {
   );
 }
 
+/**
+ * @param {{
+ *   children: import("react").ReactNode,
+ *   role?: "student" | "admin",
+ *   user?: { name?: string, email?: string },
+ *   onLogout?: () => void,
+ * }} props
+ */
 export default function DashboardLayout({
   children,
   role = "student",
   user = {},
-  onLogout,
+  onLogout = undefined,
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
