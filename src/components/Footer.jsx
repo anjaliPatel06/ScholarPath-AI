@@ -1,11 +1,17 @@
-
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import {
   GraduationCap,
   ArrowUpRight,
   Mail,
   Sparkles,
 } from "lucide-react";
+
+async function getCurrentYear() {
+  "use cache";
+  cacheLife("days");
+  return new Date().getFullYear();
+}
 
 const footerLinks = [
   {
@@ -30,7 +36,9 @@ const footerLinks = [
   },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const currentYear = await getCurrentYear();
+
   return (
     <footer className="relative overflow-hidden bg-gradient-to-br from-[#152728] via-[#102227] to-[#0f2028] px-5 pt-16 text-white sm:px-8 sm:pt-20 lg:px-12">
 
@@ -143,7 +151,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-5 border-t border-white/15 py-7 sm:flex-row">
 
           <p className="text-center text-xs text-white/50 sm:text-left sm:text-sm">
-            © {new Date().getFullYear()}{" "}
+            © {currentYear}{" "}
             <span className="font-medium text-white/80">
               ScholarPath AI.
             </span>{" "}

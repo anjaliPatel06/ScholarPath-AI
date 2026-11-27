@@ -1,4 +1,5 @@
 
+import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -27,12 +28,18 @@ const categoryIcons = {
   CSR: Laptop,
 };
 
-function getDaysLeft(date) {
+const emptySubscribe = () => () => {};
+const getServerToday = () => null;
+const getClientToday = () => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  return today.getTime();
+};
 
+function getDaysLeft(date, todayMs) {
+  if (todayMs === null) return null;
   const deadline = new Date(`${date}T00:00:00`);
-  const diff = Math.ceil((deadline - today) / (1000 * 60 * 60 * 24));
+  const diff = Math.ceil((deadline.getTime() - todayMs) / (1000 * 60 * 60 * 24));
 
   return diff;
 }
@@ -45,7 +52,12 @@ export default function ScholarshipCard({
   const CategoryIcon =
     categoryIcons[scholarship.category] || GraduationCap;
 
-  const daysLeft = getDaysLeft(scholarship.deadline);
+  const todayMs = useSyncExternalStore(
+    emptySubscribe,
+    getClientToday,
+    getServerToday
+  );
+  const daysLeft = getDaysLeft(scholarship.deadline, todayMs);
 
 const [year, month, day] = scholarship.deadline
   .split("-")
@@ -138,12 +150,12 @@ const deadlineLabel = new Date(
         <div className="flex items-center gap-2 text-xs text-[#697a79]">
           <CalendarDays size={16} className="text-[#899893]" />
           Deadline: {deadlineLabel}
-          {daysLeft >= 0 && (
+          {daysLeft !== null && daysLeft >= 0 && (
             <span className="ml-auto font-semibold text-[#a47a13]">
               {daysLeft === 0 ? "Today" : `${daysLeft} days left`}
             </span>
           )}
-          {daysLeft < 0 && (
+          {daysLeft !== null && daysLeft < 0 && (
             <span className="ml-auto font-semibold text-red-500">
               Closed
             </span>
