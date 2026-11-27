@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { useAuth } from "@/context/AuthContext";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -54,7 +54,7 @@ function AdminToggle({ title, description, checked, onChange }) {
 }
 
 export default function AdminSettings({ admin }) {
-  const router = useRouter();
+  const { user: authUser, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("platform");
 
   const [platform, setPlatform] = useState({
@@ -73,8 +73,8 @@ export default function AdminSettings({ admin }) {
   });
 
   const [security, setSecurity] = useState({
-    adminName: admin?.name || "Administrator",
-    adminEmail: admin?.email || "admin@scholarpath.ai",
+    adminName: authUser?.full_name || admin?.name || "Administrator",
+    adminEmail: authUser?.email || admin?.email || "admin@scholarpath.ai",
     enforceTwoFactor: true,
     auditRetention: "180 Days",
     currentPassword: "",
@@ -118,7 +118,7 @@ export default function AdminSettings({ admin }) {
     toast.success("Administrator password updated.");
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem("scholarpath_user");
@@ -128,8 +128,8 @@ export default function AdminSettings({ admin }) {
         // ignore storage errors
       }
     }
+    await logout({ redirectTo: "/" });
     toast.success("Signed out of Admin Portal.");
-    router.push("/");
   };
 
   return (

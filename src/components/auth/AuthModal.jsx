@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   X,
   GraduationCap,
@@ -14,6 +15,8 @@ import {
   Sparkles,
   ShieldCheck,
 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import { extractApiErrorMessage } from "@/lib/api";
 
 export default function AuthModal({
   isOpen,
@@ -21,9 +24,14 @@ export default function AuthModal({
   initialMode = "register",
   onAuthSubmit,
 }) {
+  const router = useRouter();
+  const { login, register } = useAuth();
   const [mode, setMode] = useState(initialMode);
+  const [prevOpen, setPrevOpen] = useState(isOpen);
+  const [prevInitialMode, setPrevInitialMode] = useState(initialMode);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -34,13 +42,16 @@ export default function AuthModal({
 
   const [error, setError] = useState("");
 
-  // Reset mode when modal opens
-  useEffect(() => {
+  // Sync modal mode and clear transient errors when opened
+  if (isOpen !== prevOpen || initialMode !== prevInitialMode) {
+    setPrevOpen(isOpen);
+    setPrevInitialMode(initialMode);
     if (isOpen) {
       setMode(initialMode);
       setError("");
+      setIsSubmitting(false);
     }
-  }, [isOpen, initialMode]);
+  }
 
   // Disable background scrolling + Escape key
   useEffect(() => {
@@ -51,7 +62,7 @@ export default function AuthModal({
     document.body.style.overflow = "hidden";
 
     const handleEscape = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !isSubmitting) {
         onClose?.();
       }
     };
@@ -62,7 +73,7 @@ export default function AuthModal({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleEscape);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isSubmitting, onClose]);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -76,15 +87,25 @@ export default function AuthModal({
   };
 
   const switchMode = (nextMode) => {
+    if (isSubmitting) return;
     setMode(nextMode);
     setError("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
     setError("");
 
+    const trimmedEmail = formData.email.trim();
+    const trimmedName = formData.name.trim();
+
     if (mode === "register") {
+      if (trimmedName.length < 3) {
+        setError("Full name must be at least 3 characters long.");
+        return;
+      }
+
       if (formData.password.length < 8) {
         setError("Password must be at least 8 characters long.");
         return;
@@ -96,19 +117,46 @@ export default function AuthModal({
       }
     }
 
-    onAuthSubmit?.({
-      mode,
-      ...(mode === "register"
+    const payload =
+      mode === "register"
         ? {
-            name: formData.name,
-            email: formData.email,
+            mode: "register",
+            full_name: trimmedName,
+            email: trimmedEmail,
             password: formData.password,
           }
         : {
-            email: formData.email,
+            mode: "login",
+            email: trimmedEmail,
             password: formData.password,
-          }),
-    });
+          };
+
+    setIsSubmitting(true);
+    try {
+      if (typeof onAuthSubmit === "function") {
+        await onAuthSubmit(payload);
+      } else {
+        const authUser =
+          mode === "register"
+            ? await register(payload)
+            : await login(payload);
+        onClose?.();
+        router.push(
+          authUser?.role === "admin" ? "/dashboard/admin" : "/dashboard"
+        );
+      }
+    } catch (err) {
+      setError(
+        extractApiErrorMessage(
+          err,
+          mode === "register"
+            ? "Registration failed. Please check your details."
+            : "Invalid email or password."
+        )
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -119,7 +167,7 @@ export default function AuthModal({
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#0b1718]/55 px-4 py-6 backdrop-blur-md animate-auth-fade"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) {
+        if (event.target === event.currentTarget && !isSubmitting) {
           onClose?.();
         }
       }}
@@ -226,16 +274,7 @@ export default function AuthModal({
           </div>
 
   <form
-  onSubmit={async (e) => {
-    e.preventDefault();
-
-    await onAuthSubmit?.({
-      name: formData.name,
-      email: formData.email,
-      password: formData.password,
-      mode: isRegister ? "register" : "login",
-    });
-  }}
+  onSubmit={handleSubmit}
   className="space-y-4"
 >
 
@@ -403,9 +442,16 @@ export default function AuthModal({
             {/* Submit */}
             <button
               type="submit"
-              className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ffca43] text-sm font-bold text-[#152728] shadow-[0_5px_15px_rgba(255,202,67,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f5b91e] hover:shadow-lg"
+              disabled={isSubmitting}
+              className="group mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#ffca43] text-sm font-bold text-[#152728] shadow-[0_5px_15px_rgba(255,202,67,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#f5b91e] hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0"
             >
-              {isRegister ? "Create My Account" : "Sign In to Account"}
+              {isSubmitting
+                ? isRegister
+                  ? "Creating Account..."
+                  : "Signing In..."
+                : isRegister
+                  ? "Create My Account"
+                  : "Sign In to Account"}
 
               <ArrowRight
                 size={17}

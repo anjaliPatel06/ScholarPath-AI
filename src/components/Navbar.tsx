@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import AuthModal from "@/components/auth/AuthModal";
 import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
+import { useAuth } from "@/context/AuthContext";
 
 const navLinks = [
   { name: "Home", href: "#top" },
@@ -18,6 +20,19 @@ export default function Navbar() {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"register" | "login">("register");
   const router = useRouter();
+  const { isAuthenticated, isLoading, role, login, register, logout } = useAuth();
+
+  useEffect(() => {
+    if (isLoading || isAuthenticated || typeof window === "undefined") return;
+    const authParam = new URLSearchParams(window.location.search).get("auth");
+    if (authParam !== "login" && authParam !== "register") return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      setAuthMode(authParam);
+      setAuthOpen(true);
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [isLoading, isAuthenticated]);
 
   const openAuth = (mode: "register" | "login") => {
     setAuthMode(mode);
@@ -25,34 +40,44 @@ export default function Navbar() {
   };
 
   const handleAuthSubmit = async (data: {
-    name?: string;
+    full_name?: string;
     email: string;
-    password?: string;
-    mode?: string;
+    password: string;
+    mode: "register" | "login";
   }) => {
-  try {
-    // Temporary frontend testing
-    const user = {
-      name: data.name || "Anjali Patel",
-      email: data.email,
-      role: data.email === "admin@scholarpath.ai"
-        ? "admin"
-        : "student",
-    };
+    const authenticatedUser =
+      data.mode === "register"
+        ? await register({
+            full_name: data.full_name || "",
+            email: data.email,
+            password: data.password,
+          })
+        : await login({
+            email: data.email,
+            password: data.password,
+          });
 
-    // Redirect according to role
     setAuthOpen(false);
+    toast.success(
+      data.mode === "register"
+        ? "Account created successfully!"
+        : "Signed in successfully!"
+    );
 
-    if (user.role === "admin") {
+    if (authenticatedUser?.role === "admin") {
       router.push("/dashboard/admin");
     } else {
       router.push("/dashboard");
     }
+  };
 
-  } catch (error) {
-    console.error("Authentication failed:", error);
-  }
-};
+  const handleLogout = async () => {
+    setMenuOpen(false);
+    await logout({ redirectTo: "/" });
+    toast.success("Signed out successfully.");
+  };
+
+  const dashboardHref = role === "admin" ? "/dashboard/admin" : "/dashboard";
 
   return (
     <>
@@ -95,17 +120,31 @@ export default function Navbar() {
 
         {/* Desktop Buttons */}
         <div className="hidden items-center gap-[13px] md:flex">
-          {/* <button
-  onClick={() => openAuth("login") }
-  className=" btn-outline flex h-9 min-w-[72px] items-center justify-center rounded-full border border-white/25 px-[17px] text-xs font-normal text-white transition-all duration-300 hover:border-accent hover:text-accent"
->
-  Sign in
-</button> */}
-
-          <button onClick={() => openAuth("register")} 
-          className="register-button">
-            <span>Register</span>
-          </button>
+          {isAuthenticated ? (
+            <>
+              <Link
+                href={dashboardHref}
+                className="btn-outline flex h-9 min-w-[72px] items-center justify-center rounded-full border border-white/25 px-[17px] text-xs font-normal text-white transition-all duration-300 hover:border-accent hover:text-accent"
+              >
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="register-button"
+              >
+                <span>Logout</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openAuth("register")}
+              className="register-button"
+            >
+              <span>Register</span>
+            </button>
+          )}
         </div>
 
 
@@ -141,13 +180,35 @@ export default function Navbar() {
           </a>
         ))}
 
-        {/* <a href="/login" className="signin-mobile">
-          Sign in
-        </a> */}
-
-        <a href="/register" className="register-button w-full">
-          <span>Register</span>
-        </a>
+        {isAuthenticated ? (
+          <>
+            <Link
+              href={dashboardHref}
+              onClick={() => setMenuOpen(false)}
+              className="btn-outline flex h-10 w-full items-center justify-center rounded-full border border-white/25 text-xs font-medium text-white transition-all duration-300 hover:border-accent hover:text-accent"
+            >
+              Dashboard
+            </Link>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="register-button w-full"
+            >
+              <span>Logout</span>
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              openAuth("register");
+            }}
+            className="register-button w-full"
+          >
+            <span>Register</span>
+          </button>
+        )}
       </div>
     </header>
      <AuthModal

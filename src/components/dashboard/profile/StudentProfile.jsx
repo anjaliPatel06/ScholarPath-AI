@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { toast } from "react-hot-toast";
+import { useAuth } from "@/context/AuthContext";
 import {
   ArrowUpRight,
   Award,
@@ -50,6 +51,7 @@ const readinessItems = [
 ];
 
 export default function StudentProfile({ user }) {
+  const { user: authUser } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [newInterest, setNewInterest] = useState("");
   const [interests, setInterests] = useState([
@@ -61,8 +63,10 @@ export default function StudentProfile({ user }) {
   ]);
 
   const [profile, setProfile] = useState({
-    fullName: user?.name === "Anjali" ? "Anjali Patel" : user?.name || "Anjali Patel",
-    email: user?.email || "student@example.com",
+    fullName:
+      authUser?.full_name ||
+      (user?.name === "Anjali" ? "Anjali Patel" : user?.name || "Anjali Patel"),
+    email: authUser?.email || user?.email || "student@example.com",
     phone: "+91 98260 11450",
     dob: "2005-08-14",
     gender: "Female",

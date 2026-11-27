@@ -1,4 +1,6 @@
 
+"use client";
+
 import {
   GraduationCap,
   FileCheck,
@@ -6,6 +8,7 @@ import {
   Target,
 } from "lucide-react";
 
+import { useAuth } from "@/context/AuthContext";
 import WelcomeBanner from "./WelcomeBanner";
 import StatCard from "./StatCard";
 import ApplicationProgress from "./ApplicationProgress";
@@ -46,9 +49,12 @@ const stats = [
 ];
 
 export default function Overview({ user }) {
+  const { user: authUser } = useAuth();
+  const displayName = authUser?.full_name || user?.name || "Student";
+
   return (
     <div className="mx-auto max-w-[1500px] space-y-7">
-      <WelcomeBanner name={user?.name || "Student"} />
+      <WelcomeBanner name={displayName} />
 
       <section>
         <div className="mb-4">

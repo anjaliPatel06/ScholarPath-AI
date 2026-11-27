@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
+import { useAuth } from "@/context/AuthContext";
 import {
   Bell,
   Check,
@@ -57,12 +57,12 @@ function ToggleRow({ title, description, checked, onChange }) {
 }
 
 export default function StudentSettings({ user }) {
-  const router = useRouter();
+  const { user: authUser, logout } = useAuth();
   const [activeTab, setActiveTab] = useState("profile");
 
   const [profile, setProfile] = useState({
-    name: user?.name || "Anjali Patel",
-    email: user?.email || "student@example.com",
+    name: authUser?.full_name || user?.name || "Anjali Patel",
+    email: authUser?.email || user?.email || "student@example.com",
     phone: "+91 98260 11450",
     state: "Madhya Pradesh",
     educationLevel: "Undergraduate",
@@ -145,7 +145,7 @@ export default function StudentSettings({ user }) {
     toast.success("Downloaded your profile preferences.");
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem("scholarpath_user");
@@ -155,8 +155,8 @@ export default function StudentSettings({ user }) {
         // ignore storage errors
       }
     }
+    await logout({ redirectTo: "/" });
     toast.success("Signed out of ScholarPath AI.");
-    router.push("/");
   };
 
   const initials = profile.name

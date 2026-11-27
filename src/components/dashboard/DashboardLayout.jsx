@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { LogOut, X } from "lucide-react";
 
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { useAuth } from "@/context/AuthContext";
 import Sidebar from "./Sidebar";
 import Navbar from "./Navbar";
 import { NotificationProvider } from "./notifications/NotificationContext";
@@ -145,14 +146,25 @@ export default function DashboardLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [signOutOpen, setSignOutOpen] = useState(false);
-  const router = useRouter();
+  const { user: authUser, logout } = useAuth();
+
+  const resolvedUser = authUser
+    ? {
+        ...user,
+        id: authUser.id,
+        name: authUser.full_name || user?.name,
+        full_name: authUser.full_name,
+        email: authUser.email || user?.email,
+        role: authUser.role,
+      }
+    : user;
 
   const handleRequestLogout = () => {
     setSidebarOpen(false);
     setSignOutOpen(true);
   };
 
-  const handleConfirmLogout = () => {
+  const handleConfirmLogout = async () => {
     setSignOutOpen(false);
 
     if (typeof window !== "undefined") {
@@ -169,45 +181,47 @@ export default function DashboardLayout({
       onLogout();
     }
 
+    await logout({ redirectTo: "/" });
     toast.success("Signed out successfully.");
-    router.push("/");
   };
 
   return (
-    <NotificationProvider role={role}>
-      <div className="min-h-screen bg-[#f7f8f6]">
-        {/* Sidebar */}
-        <Sidebar
-          role={role}
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-          onLogout={handleRequestLogout}
-        />
-
-        {/* Main Area */}
-        <div className="min-h-screen lg:ml-[260px]">
-          {/* Navbar */}
-          <Navbar
-            user={user}
+    <ProtectedRoute allowedRoles={[role]}>
+      <NotificationProvider role={role}>
+        <div className="min-h-screen bg-[#f7f8f6]">
+          {/* Sidebar */}
+          <Sidebar
             role={role}
-            onMenuClick={() => setSidebarOpen(true)}
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
             onLogout={handleRequestLogout}
           />
 
-          {/* Page Content */}
-          <main className="min-h-[calc(100vh-76px)] p-4 sm:p-6 lg:p-8">
-            {children}
-          </main>
-        </div>
+          {/* Main Area */}
+          <div className="min-h-screen lg:ml-[260px]">
+            {/* Navbar */}
+            <Navbar
+              user={resolvedUser}
+              role={role}
+              onMenuClick={() => setSidebarOpen(true)}
+              onLogout={handleRequestLogout}
+            />
 
-        <SignOutDialog
-          isOpen={signOutOpen}
-          role={role}
-          userEmail={user?.email}
-          onClose={() => setSignOutOpen(false)}
-          onConfirm={handleConfirmLogout}
-        />
-      </div>
-    </NotificationProvider>
+            {/* Page Content */}
+            <main className="min-h-[calc(100vh-76px)] p-4 sm:p-6 lg:p-8">
+              {children}
+            </main>
+          </div>
+
+          <SignOutDialog
+            isOpen={signOutOpen}
+            role={role}
+            userEmail={resolvedUser?.email}
+            onClose={() => setSignOutOpen(false)}
+            onConfirm={handleConfirmLogout}
+          />
+        </div>
+      </NotificationProvider>
+    </ProtectedRoute>
   );
 }
