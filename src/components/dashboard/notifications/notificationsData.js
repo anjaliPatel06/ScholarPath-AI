@@ -1,0 +1,130 @@
+export const initialNotifications = [
+  {
+    id: "NOTIF-101",
+    category: "Deadlines",
+    title: "Women in STEM Innovation Grant closes in 11 days",
+    message:
+      "You have an 81% profile match. Complete your Bonafide College Letter upload before 8 Dec 2026.",
+    time: "18 mins ago",
+    unread: true,
+    priority: "urgent",
+    actionLabel: "Review Application",
+    actionHref: "/dashboard/applications",
+  },
+  {
+    id: "NOTIF-102",
+    category: "AI Matches",
+    title: "New 96% Match: National Scholarship Scheme",
+    message:
+      "Your academic percentage (86.4%) and income bracket qualify you for ₹20,000/yr assistance.",
+    time: "1 hour ago",
+    unread: true,
+    priority: "highlight",
+    actionLabel: "Check Eligibility",
+    actionHref: "/dashboard/eligibility",
+  },
+  {
+    id: "NOTIF-103",
+    category: "Documents",
+    title: "12th Marksheet is Under Admin Review",
+    message:
+      "Our verification team received 12th_marksheet.pdf (920 KB). Expected clearance within 24 hours.",
+    time: "3 hours ago",
+    unread: true,
+    priority: "normal",
+    actionLabel: "Open Document Vault",
+    actionHref: "/dashboard/documents",
+  },
+  {
+    id: "NOTIF-104",
+    category: "Documents",
+    title: "Action Required: Passport Size Photo Missing",
+    message:
+      "Upload a recent passport photograph in Document Vault to unlock 100% submission readiness.",
+    time: "5 hours ago",
+    unread: true,
+    priority: "urgent",
+    actionLabel: "Upload Document",
+    actionHref: "/dashboard/documents",
+  },
+  {
+    id: "NOTIF-105",
+    category: "Applications",
+    title: "Post Matric Scholarship moved to Under Review",
+    message:
+      "State Social Welfare Department acknowledged your application APP-2026-1046.",
+    time: "Yesterday",
+    unread: false,
+    priority: "normal",
+    actionLabel: "Track Progress",
+    actionHref: "/dashboard/applications",
+  },
+  {
+    id: "NOTIF-106",
+    category: "AI Matches",
+    title: "Your Win Score improved to 86/100 (+4 pts)",
+    message:
+      "Verifying your Aadhaar Card and 10th Marksheet boosted your competitiveness for merit awards.",
+    time: "Yesterday",
+    unread: false,
+    priority: "highlight",
+    actionLabel: "View Win Score",
+    actionHref: "/dashboard/win-score",
+  },
+  {
+    id: "NOTIF-107",
+    category: "Deadlines",
+    title: "National Merit Scholarship closing on 15 Dec 2026",
+    message:
+      "Your roadmap milestone 'Finalize Personal Statement' is scheduled for this week.",
+    time: "2 days ago",
+    unread: false,
+    priority: "normal",
+    actionLabel: "View Roadmap",
+    actionHref: "/dashboard/roadmap",
+  },
+  {
+    id: "NOTIF-108",
+    category: "Documents",
+    title: "Aadhaar Card Verified Successfully",
+    message:
+      "Masked Aadhaar XML validation passed with 99% confidence. Ready for auto-attach.",
+    time: "3 days ago",
+    unread: false,
+    priority: "normal",
+    actionLabel: "View Vault",
+    actionHref: "/dashboard/documents",
+  },
+  {
+    id: "NOTIF-109",
+    category: "AI Matches",
+    title: "Foundation Excellence Award (₹30,000) added",
+    message:
+      "88% match with your B.Tech Computer Science academic track. Deadline: 5 Jan 2027.",
+    time: "4 days ago",
+    unread: false,
+    priority: "normal",
+    actionLabel: "Explore Scholarship",
+    actionHref: "/dashboard/scholarships",
+  },
+  {
+    id: "NOTIF-110",
+    category: "Applications",
+    title: "Bank Passbook Linked to Profile",
+    message:
+      "Your verified bank passbook is now attached to active Direct Benefit Transfer applications.",
+    time: "5 days ago",
+    unread: false,
+    priority: "normal",
+    actionLabel: "View Applications",
+    actionHref: "/dashboard/applications",
+  },
+];
+
+export const notificationCategories = [
+  "All",
+  "Deadlines",
+  "AI Matches",
+  "Documents",
+  "Applications",
+];
